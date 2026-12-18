@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incoming Blood Request</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #fff1e8, #ffd0d0, #fff1e8);
+    padding: 20px;
+}
+
+.call-box {
+    width: 100%;
+    max-width: 380px;
+    background: #171717;
+    color: white;
+    padding: 35px 25px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 30px #777;
+    animation: appear .7s ease;
+}
+
+@keyframes appear {
+    from {
+        transform: scale(.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.heart {
+    font-size: 65px;
+    animation: beat 1s infinite;
+}
+
+@keyframes beat {
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+h2 {
+    color: #ff7777;
+}
+
+.blood {
+    font-size: 45px;
+    font-weight: bold;
+    color: #ff4d4d;
+    margin: 15px;
+}
+
+.timer {
+    font-size: 32px;
+    margin: 20px;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+button {
+    flex: 1;
+    padding: 15px 8px;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.accept {
+    background: #16a34a;
+}
+
+.reject {
+    background: #dc2626;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#status {
+    color: #ddd;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="call-box">
+
+    <div class="heart">❤️</div>
+
+    <h2>INCOMING BLOOD REQUEST</h2>
+
+    <p>Blood Group</p>
+
+    <div class="blood" id="bloodGroup">Loading...</div>
+
+    <p id="location">Location: Loading...</p>
+
+    <p id="hospital">Hospital: Loading...</p>
+
+    <div class="timer" id="timer">00:40</div>
+
+    <div class="buttons">
+        <button class="accept" id="acceptBtn">
+            📞 Accept
+        </button>
+
+        <button class="reject" id="rejectBtn">
+            ❌ Reject
+        </button>
+    </div>
+
+    <p id="status">Incoming blood donation request...</p>
+
+</div><!-- Dark Red Waves -->
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<script>
+
+// REQUEST DETAILS
+const params = new URLSearchParams(window.location.search);
+
+const requestId = params.get("requestId");
+
+// TEMPORARY TESTING USER ID.
+// Donor user ID 10 is your test donor.
+// Replace this with the authenticated user's ID after login is implemented.
+const donorUserId = Number(params.get("donorUserId") || 10);
+
+// ELEMENTS
+const timerElement = document.getElementById("timer");
+const statusElement = document.getElementById("status");
+
+const acceptBtn = document.getElementById("acceptBtn");
+const rejectBtn = document.getElementById("rejectBtn");
+
+const bloodGroupElement = document.getElementById("bloodGroup");
+const locationElement = document.getElementById("location");
+const hospitalElement = document.getElementById("hospital");
+
+// VARIABLES
+let remaining = 40;
+let finished = false;
+let responding = false;
+
+let audioContext = null;
+let ringInterval = null;
+let countdown = null;
+let vibrationInterval = null;
+let activeOscillators = [];
+
+// LOAD REQUEST DETAILS
+async function loadRequestDetails() {
+
+    if (!requestId) {
+        statusElement.textContent = "Request ID is missing.";
+        finishCall();
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/requests/${encodeURIComponent(requestId)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Request not found.");
+        }
+
+        const request = await response.json();
+
+        bloodGroupElement.textContent =
+            request.bloodGroup || "Unknown";
+
+        locationElement.textContent =
+            "Location: " + (request.city || "Unknown");
+
+        hospitalElement.textContent =
+            "Hospital: " + (request.hospitalName || "Unknown");
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusElement.textContent =
+            "Unable to load request details.";
+
+        finishCall();
+    }
+}
+
+// PLAY RINGTONE
+async function startSound() {
+
+    if (finished || responding || ringInterval) return;
+
+    try {
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        audioContext = new AudioContextClass();
+
+        await audioContext.resume();
+
+        if (finished || responding ||
+            audioContext.state !== "running") return;
+
+        function ring() {
+
+            if (finished || responding ||
+                !audioContext ||
+                audioContext.state !== "running") return;
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = 800;
+            gain.gain.value = 0.15;
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            activeOscillators.push(oscillator);
+
+            oscillator.onended = () => {
+                activeOscillators =
+                    activeOscillators.filter(
+                        item => item !== oscillator
+                    );
+
+                oscillator.disconnect();
+                gain.disconnect();
+            };
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.7);
+        }
+
+        ring();
+
+        ringInterval = setInterval(ring, 1500);
+
+    } catch (error) {
+        console.error("Ringtone error:", error);
+    }
+}
+
+// START VIBRATION
+function startVibration() {
+
+    if (!("vibrate" in navigator)) return;
+
+    const pattern = [500, 300, 500, 700];
+
+    navigator.vibrate(pattern);
+
+    vibrationInterval = setInterval(() => {
+
+        if (!finished && !responding) {
+            navigator.vibrate(pattern);
+        }
+
+    }, 2000);
+}
+
+// STOP SOUND AND VIBRATION
+function stopAlerts() {
+
+    clearInterval(ringInterval);
+    ringInterval = null;
+
+    activeOscillators.forEach(oscillator => {
+        try {
+            oscillator.stop();
+        } catch (error) {
+            // Already stopped
+        }
+    });
+
+    activeOscillators = [];
+
+    if (audioContext) {
+
+        const oldContext = audioContext;
+        audioContext = null;
+
+        if (oldContext.state !== "closed") {
+            oldContext.close().catch(console.error);
+        }
+    }
+
+    clearInterval(vibrationInterval);
+    vibrationInterval = null;
+
+    if ("vibrate" in navigator) {
+        navigator.vibrate(0);
+    }
+}
+
+// FINISH CALL
+function finishCall(message) {
+
+    if (finished) return;
+
+    finished = true;
+
+    clearInterval(countdown);
+
+    stopAlerts();
+
+    if (message) {
+        statusElement.textContent = message;
+    }
+
+    acceptBtn.disabled = true;
+    rejectBtn.disabled = true;
+
+    document.querySelector(".heart").style.animation = "none";
+}
+
+// COUNTDOWN
+function startTimer() {
+
+    countdown = setInterval(() => {
+
+        remaining--;
+
+        timerElement.textContent =
+            "00:" + String(remaining).padStart(2, "0");
+
+        if (remaining <= 0) {
+
+            finishCall(
+                "Request expired. Alerts stopped."
+            );
+        }
+
+    }, 1000);
+}
+
+// INDIVIDUAL DONOR RESPONSE
+async function respondToRequest(responseStatus) {
+
+    if (finished || responding) return;
+
+    responding = true;
+
+    stopAlerts();
+
+    acceptBtn.disabled = true;
+    rejectBtn.disabled = true;
+
+    statusElement.textContent = "Saving your response...";
+
+    try {
+
+        if (!requestId || !Number.isInteger(donorUserId) ||
+            donorUserId <= 0) {
+
+            throw new Error("Invalid request or donor ID.");
+        }
+
+        const response = await fetch(
+            `/api/requests/${encodeURIComponent(requestId)}/donor-response`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    donorUserId: donorUserId,
+                    status: responseStatus
+                })
+            }
+        );
+
+        if (!response.ok) {
+
+            const errorText = await response.text();
+
+            throw new Error(
+                errorText || "Unable to save response."
+            );
+        }
+
+        finishCall(
+            responseStatus === "ACCEPTED"
+                ? "You accepted the blood donation request!"
+                : "You rejected the blood donation request."
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (!finished) {
+
+            responding = false;
+
+            statusElement.textContent =
+                "Could not save response: " + error.message;
+
+            acceptBtn.disabled = false;
+            rejectBtn.disabled = false;
+        }
+    }
+}
+
+// BUTTON EVENTS
+acceptBtn.addEventListener("click", () => {
+    respondToRequest("ACCEPTED");
+});
+
+rejectBtn.addEventListener("click", () => {
+    respondToRequest("REJECTED");
+});
+
+// INITIALIZE
+async function initializeCall() {
+
+    await loadRequestDetails();
+
+    if (finished) return;
+
+    startTimer();
+
+    startSound();
+    startVibration();
+}
+
+initializeCall();
+
+</script>
+
+<script src="/js/loading.js"></script>
+</body>
+</html>

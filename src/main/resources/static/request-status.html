@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>  <link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blood Request Status</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px 130px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #fff1e8, #ffd0d0);
+    overflow-x: hidden;
+}
+
+.container {
+    position: relative;
+    z-index: 5;
+    max-width: 650px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #999;
+    animation: slideUp .8s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+h1 {
+    text-align: center;
+    color: #c4101f;
+}
+
+h2 {
+    color: #b91c1c;
+    font-size: 20px;
+}
+
+.request-details {
+    background: #fff0f0;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.request-details p {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.donor-card {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    background: white;
+    transition: transform .3s, box-shadow .3s;
+}
+
+.donor-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px #ddd;
+}
+
+.donor-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.donor-name {
+    font-size: 17px;
+    color: #333;
+    font-weight: bold;
+}
+
+.donor-id {
+    font-size: 13px;
+    color: #777;
+    margin-top: 6px;
+}
+
+.status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #9a6700;
+}
+
+.accepted {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.contact {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f0fff4;
+    color: #166534;
+    overflow-wrap: anywhere;
+}
+
+.contact a {
+    color: #166534;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+#message {
+    text-align: center;
+    color: #555;
+    margin-top: 20px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.summary-card {
+    padding: 13px 5px;
+    border-radius: 10px;
+    text-align: center;
+    background: #fff0f0;
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 23px;
+    color: #c4101f;
+}
+
+.summary-card span {
+    font-size: 12px;
+    color: #555;
+}
+
+button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #c4101f;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    transition: transform .2s, background .2s;
+}
+
+button:hover {
+    background: #8b0000;
+    transform: scale(1.05);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* REQUEST HISTORY */
+
+.history-card {
+    border: 1px solid #f3b5b5;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 12px 0;
+    background: #fff8f8;
+}
+
+.history-card p {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.history-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.history-actions a {
+    color: #c4101f;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.history-actions a:hover {
+    text-decoration: underline;
+}
+
+.delete-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 9px 14px;
+    background: #c4101f;
+    color: white;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.delete-btn:hover {
+    background: #8b0000;
+}
+
+/* ANIMATED WAVES */
+
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 110px;
+    border-radius: 47% 47% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 15s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 120px;
+    bottom: -6px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 12s linear infinite reverse;
+}
+
+.wave3 {
+    height: 90px;
+    bottom: -9px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 13s linear infinite;
+}
+
+@keyframes waveMove {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-40%);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .container {
+        padding: 18px;
+        margin: 15px auto;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .donor-top {
+        align-items: flex-start;
+    }
+
+    .summary-card span {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- WAVES -->
+
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+    <h1>🩸 Blood Request Tracking</h1>
+
+    <div class="request-details">
+
+        <p>
+            <strong>Request ID:</strong>
+            <span id="requestId">Loading...</span>
+        </p>
+
+        <p>
+            <strong>Blood Group:</strong>
+            <span id="bloodGroup">Loading...</span>
+        </p>
+
+        <p>
+            <strong>City:</strong>
+            <span id="city">Loading...</span>
+        </p>
+
+        <p>
+            <strong>Hospital:</strong>
+            <span id="hospital">Loading...</span>
+        </p>
+
+        <p>
+            <strong>Request Status:</strong>
+            <span id="requestStatus">Loading...</span>
+        </p>
+
+    </div>
+
+    <h2>Donor Response Summary</h2>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <strong id="totalCount">0</strong>
+            <span>Total</span>
+        </div>
+
+        <div class="summary-card">
+            <strong id="acceptedCount">0</strong>
+            <span>Accepted</span>
+        </div>
+
+        <div class="summary-card">
+            <strong id="pendingCount">0</strong>
+            <span>Pending</span>
+        </div>
+
+    </div>
+
+    <h2>Donor Responses</h2>
+
+    <div id="donorList"></div>
+
+    <p id="message">Loading donor responses...</p>
+
+    <button id="refreshBtn" onclick="loadData()">
+        🔄 Refresh Now
+    </button>
+
+    <!-- REQUEST HISTORY -->
+
+    <h2>📋 Your Request History</h2>
+
+    <div id="historyList">
+        Loading request history...
+    </div>
+
+</div>
+
+<script>
+
+// GET REQUEST ID
+
+const requestId =
+    new URLSearchParams(window.location.search)
+    .get("requestId");
+
+// ELEMENTS
+
+const donorList =
+    document.getElementById("donorList");
+
+const message =
+    document.getElementById("message");
+
+const refreshBtn =
+    document.getElementById("refreshBtn");
+
+let isLoading = false;
+
+// LOAD REQUEST DETAILS
+
+async function loadData() {
+
+    if (isLoading) return;
+
+    if (!requestId) {
+        message.textContent =
+            "Request ID is missing from URL.";
+        return;
+    }
+
+    isLoading = true;
+    refreshBtn.disabled = true;
+
+    try {
+
+        const requestResponse = await fetch(
+            `/api/requests/${encodeURIComponent(requestId)}`
+        );
+
+        if (!requestResponse.ok) {
+            throw new Error("Blood request not found.");
+        }
+
+        const request = await requestResponse.json();
+
+        document.getElementById("requestId").textContent =
+            request.requestId ?? "Unknown";
+
+        document.getElementById("bloodGroup").textContent =
+            request.bloodGroup || "Unknown";
+
+        document.getElementById("city").textContent =
+            request.city || "Unknown";
+
+        document.getElementById("hospital").textContent =
+            request.hospitalName || "Unknown";
+
+        document.getElementById("requestStatus").textContent =
+            request.status || "Unknown";
+
+        const response = await fetch(
+            `/api/requests/${encodeURIComponent(requestId)}/responses/details`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load donor details.");
+        }
+
+        const donors = await response.json();
+
+        donorList.innerHTML = "";
+
+        if (!Array.isArray(donors)) {
+            throw new Error("Invalid donor response data.");
+        }
+
+        const accepted = donors.filter(
+            donor => donor.status === "ACCEPTED"
+        ).length;
+
+        const pending = donors.filter(
+            donor => donor.status === "PENDING"
+        ).length;
+
+        document.getElementById("totalCount").textContent =
+            donors.length;
+
+        document.getElementById("acceptedCount").textContent =
+            accepted;
+
+        document.getElementById("pendingCount").textContent =
+            pending;
+
+        if (donors.length === 0) {
+
+            message.textContent =
+                "No donor responses found yet.";
+
+            return;
+        }
+
+        message.textContent =
+            "Showing " + donors.length +
+            " donor responses. Automatically refreshing every 5 seconds.";
+
+        donors.forEach(donor => {
+
+            const status =
+                (donor.status || "PENDING").toUpperCase();
+
+            const card =
+                document.createElement("div");
+
+            card.className = "donor-card";
+
+            const top =
+                document.createElement("div");
+
+            top.className = "donor-top";
+
+            const info =
+                document.createElement("div");
+
+            const name =
+                document.createElement("div");
+
+            name.className = "donor-name";
+
+            name.textContent =
+                "👤 " + (donor.donorName || "Donor");
+
+            const id =
+                document.createElement("div");
+
+            id.className = "donor-id";
+
+            id.textContent =
+                "Donor ID: " + donor.donorUserId;
+
+            info.appendChild(name);
+            info.appendChild(id);
+
+            const statusLabel =
+                document.createElement("span");
+
+            statusLabel.className =
+                "status " +
+                (["ACCEPTED", "REJECTED", "PENDING"].includes(status)
+                    ? status.toLowerCase()
+                    : "pending");
+
+            statusLabel.textContent = status;
+
+            top.appendChild(info);
+            top.appendChild(statusLabel);
+
+            card.appendChild(top);
+
+            if (status === "ACCEPTED") {
+
+                const contact =
+                    document.createElement("div");
+
+                contact.className = "contact";
+
+                if (donor.contactPhone) {
+
+                    const phone =
+                        document.createElement("a");
+
+                    phone.textContent =
+                        "📞 " + donor.contactPhone;
+
+                    phone.href =
+                        "tel:" + donor.contactPhone;
+
+                    contact.appendChild(phone);
+
+                } else {
+
+                    contact.textContent =
+                        "Contact number is not available.";
+
+                }
+
+                card.appendChild(contact);
+            }
+
+            donorList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent = error.message;
+
+    } finally {
+
+        isLoading = false;
+        refreshBtn.disabled = false;
+    }
+}
+
+// LOAD REQUEST HISTORY
+
+async function loadHistory() {
+
+    const historyList =
+        document.getElementById("historyList");
+
+    try {
+
+        const response = await fetch("/api/requests/my-history");
+
+        if (!response.ok) {
+            throw new Error("Unable to load request history.");
+        }
+
+        const requests = await response.json();
+
+        historyList.innerHTML = "";
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+            historyList.textContent =
+                "No previous requests found.";
+            return;
+        }
+
+        requests.forEach(request => {
+
+            const card = document.createElement("div");
+            card.className = "history-card";
+
+            const fields = [
+                ["Request ID", request.requestId],
+                ["Blood Group", request.bloodGroup],
+                ["Hospital", request.hospitalName],
+                ["City", request.city],
+                ["Date", request.date || "Not available"],
+                ["Urgency", request.urgency],
+                ["Status", request.status]
+            ];
+
+            fields.forEach(([label, value]) => {
+
+                const p = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                p.appendChild(strong);
+                p.appendChild(
+                    document.createTextNode(value ?? "Not available")
+                );
+
+                card.appendChild(p);
+            });
+
+            const actions =
+                document.createElement("div");
+
+            actions.className = "history-actions";
+
+            const link =
+                document.createElement("a");
+
+            link.textContent = "View Tracking →";
+
+            link.href =
+                "request-status.html?requestId=" +
+                encodeURIComponent(request.requestId);
+
+            const deleteButton =
+                document.createElement("button");
+
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "🗑️ Delete";
+
+            deleteButton.onclick = function() {
+                deleteRequest(request.requestId, deleteButton);
+            };
+
+            actions.appendChild(link);
+            actions.appendChild(deleteButton);
+
+            card.appendChild(actions);
+
+            historyList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        historyList.textContent = error.message;
+        console.error(error);
+
+    }
+}
+
+// DELETE REQUEST
+
+async function deleteRequest(id, button) {
+
+    const confirmed = confirm(
+        "Are you sure you want to permanently delete Request #" +
+        id +
+        "?\n\nIts donor responses will also be deleted."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    try {
+
+        const response = await fetch(
+            `/api/requests/${encodeURIComponent(id)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Unable to delete request.");
+        }
+
+        alert("Blood request deleted successfully!");
+
+        await loadHistory();
+
+        if (String(id) === String(requestId)) {
+
+            clearInterval(autoRefreshTimer);
+
+            document.getElementById("requestId").textContent = "Deleted";
+            document.getElementById("bloodGroup").textContent = "-";
+            document.getElementById("city").textContent = "-";
+            document.getElementById("hospital").textContent = "-";
+            document.getElementById("requestStatus").textContent = "DELETED";
+
+            donorList.innerHTML = "";
+            message.textContent =
+                "This request has been permanently deleted.";
+
+            refreshBtn.disabled = true;
+        }
+
+    } catch (error) {
+
+        alert(error.message);
+
+        button.disabled = false;
+        button.textContent = "🗑️ Delete";
+
+    }
+}
+
+// INITIAL LOAD
+
+loadData();
+loadHistory();
+
+// AUTO REFRESH EVERY 5 SECONDS
+
+const autoRefreshTimer = setInterval(loadData, 5000);
+
+</script>
+<script src="/js/loading.js"></script>
+</body>
+</html>

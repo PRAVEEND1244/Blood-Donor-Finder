@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Donor Finder</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 20px 140px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+    overflow-x: hidden;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 430px;
+    padding: 35px 25px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+    animation: slideUp .8s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    color: #a00000;
+    animation: beat 1.6s infinite;
+}
+
+@keyframes beat {
+    50% { transform: scale(1.06); }
+}
+
+p {
+    color: #555;
+}
+
+.main-btn {
+    display: block;
+    margin: 18px 0;
+    padding: 16px;
+    border-radius: 35px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    animation: gradientMove 4s ease infinite;
+    box-shadow: 0 5px 15px rgba(139,0,0,.25);
+    transition: .3s;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.main-btn:hover {
+    transform: scale(1.06);
+}
+
+/* Logout button - same red theme */
+.logout-btn {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    border: 2px solid #a00000;
+    border-radius: 35px;
+    background: white;
+    color: #a00000;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.logout-btn:hover {
+    background: #a00000;
+    color: white;
+    transform: scale(1.04);
+}
+
+.drops {
+    position: fixed;
+    top: -30px;
+    font-size: 22px;
+    animation: fall 8s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+/* Continuous dark red waves */
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 110px;
+    border-radius: 47% 47% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 15s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 120px;
+    bottom: -6px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 12s linear infinite reverse;
+}
+
+.wave3 {
+    height: 90px;
+    bottom: -9px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 13s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-40%); }
+}
+
+footer {
+    margin-top: 25px;
+    color: #777;
+    font-size: 13px;
+}
+
+/* Floating Notification Button */
+.floating-notification {
+    position: fixed;
+    right: 22px;
+    bottom: 120px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: floatNotification 2s ease-in-out infinite;
+}
+
+#enableNotificationsBtn {
+    width: 65px;
+    height: 65px;
+    border: none;
+    border-radius: 50%;
+    background: #b30000;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(179,0,0,.4);
+    position: relative;
+}
+
+#enableNotificationsBtn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.bell {
+    display: inline-block;
+    animation: bellRing 1.5s infinite;
+}
+
+.notification-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 13px;
+    height: 13px;
+    background: #00e676;
+    border: 2px solid white;
+    border-radius: 50%;
+}
+
+.notification-label {
+    background: white;
+    color: #990000;
+    padding: 9px 13px;
+    border-radius: 20px;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px #999;
+}
+
+@keyframes floatNotification {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+@keyframes bellRing {
+    0%, 100% { transform: rotate(0); }
+    15%, 35% { transform: rotate(15deg); }
+    25%, 45% { transform: rotate(-15deg); }
+}
+
+#notificationStatus {
+    position: fixed;
+    bottom: 85px;
+    right: 15px;
+    z-index: 100000;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    max-width: 250px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="drops" style="left:10%">🩸</div>
+<div class="drops" style="left:35%;animation-delay:2s">🩸</div>
+<div class="drops" style="left:65%;animation-delay:4s">🩸</div>
+<div class="drops" style="left:85%;animation-delay:1s">🩸</div>
+
+<div class="container">
+    <h1>❤️ Blood Donor Finder</h1>
+    <p>Donate Blood, Save Lives</p>
+
+    <a href="find-donor.html" class="main-btn">
+        🔍 FIND BLOOD DONORS
+    </a>
+    <a href="incoming-requests.html" class="main-btn">
+    🩸 INCOMING BLOOD REQUESTS
+</a>
+
+    <button type="button" class="logout-btn" id="logoutButton">
+        🚪 LOGOUT
+    </button>
+
+    <footer>Every Drop Counts ❤️</footer>
+</div>
+
+<!-- Floating Notification -->
+<div class="floating-notification">
+
+    <button id="enableNotificationsBtn" title="Enable Notifications">
+        <span class="bell">🔔</span>
+        <span class="notification-dot"></span>
+    </button>
+
+    <div class="notification-label">
+        Enable Blood Request Alerts
+    </div>
+
+</div>
+
+<p id="notificationStatus"></p>
+
+<!-- Dark Red Waves -->
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<!-- Firebase Notification Connection -->
+<script type="module">
+
+import {
+    enableNotifications,
+    listenForNotifications
+} from "/firebase.js";
+
+const button = document.getElementById("enableNotificationsBtn");
+const status = document.getElementById("notificationStatus");
+
+button.addEventListener("click", async () => {
+
+    button.disabled = true;
+    status.textContent = "Enabling notifications...";
+
+    try {
+
+        const token = await enableNotifications();
+
+        const response = await fetch("/api/notifications/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                token: token
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not save notification token.");
+        }
+
+        status.textContent =
+            "Notifications enabled and registered successfully!";
+
+        await listenForNotifications();
+
+        button.querySelector(".bell").textContent = "🔔";
+
+    } catch (error) {
+
+        console.error(error);
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+});
+
+</script>
+
+<script src="auth.js"></script>
+
+<script>
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
+
+    const button = this;
+
+    button.disabled = true;
+    button.textContent = "Logging out...";
+
+    try {
+
+        const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (response.ok) {
+            window.location.href = "login.html";
+        } else {
+            alert("Logout failed. Please try again.");
+            button.disabled = false;
+            button.textContent = "🚪 LOGOUT";
+        }
+
+    } catch (error) {
+
+        alert("Unable to connect to server.");
+        button.disabled = false;
+        button.textContent = "🚪 LOGOUT";
+
+    }
+
+});
+</script>
+<script src="/js/loading.js"></script>
+
+</body>
+</html>

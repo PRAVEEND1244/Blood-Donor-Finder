@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Blood Donors</title>
+
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 15px 150px;
+    font-family: Arial,sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+    padding: 25px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+}
+
+h1 { color: #a00000; }
+
+select,input {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+button,.request-btn {
+    display: inline-block;
+    padding: 14px 22px;
+    margin: 10px 5px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    animation: gradientMove 4s infinite;
+    transition: .3s;
+}
+
+@keyframes gradientMove {
+    50% { background-position: 100% 50%; }
+}
+
+button:hover,.request-btn:hover {
+    transform: scale(1.05);
+}
+
+#donorMap {
+    height: 380px;
+    width: 100%;
+    margin-top: 20px;
+    border-radius: 12px;
+    z-index: 2;
+}
+
+.donor-card {
+    padding: 15px;
+    margin: 12px 0;
+    border: 1px solid #f0caca;
+    border-left: 5px solid #a00000;
+    border-radius: 10px;
+    text-align: left;
+    background: #fffafa;
+}
+
+.donor-card h3 { color: #a00000; }
+
+#message { color: #8b0000; }
+
+.request-btn {
+    margin-top: 25px;
+    padding: 17px 35px;
+    font-size: 17px;
+    animation: gradientMove 4s infinite, float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-5px); }
+}
+
+/* Continuous dark red waves */
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100px;
+    border-radius: 45% 45% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 8s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 85px;
+    bottom: -12px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 11s linear infinite reverse;
+}
+
+.wave3 {
+    height: 65px;
+    bottom: -18px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 14s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔍 Find Blood Donors</h1>
+
+    <select id="bloodGroup">
+        <option value="">Select Blood Group</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>O+</option><option>O-</option>
+        <option>AB+</option><option>AB-</option>
+    </select>
+
+<label for="state"></label>
+<select id="state" name="state" required>
+    <option value="">Select State</option>
+    <option value="Tamil Nadu">Tamil Nadu</option>
+    <option value="Karnataka">Karnataka</option>
+    <option value="Kerala">Kerala</option>
+    <option value="Andhra Pradesh">Andhra Pradesh</option>
+    <option value="Telangana">Telangana</option>
+</select>
+
+<label for="city"></label>
+<select id="city" name="city" required>
+    <option value="">Select State First</option>
+</select>
+
+    <select id="radius">
+        <option value="5">Within 5 km</option>
+        <option value="10">Within 10 km</option>
+        <option value="20">Within 20 km</option>
+        <option value="50">Within 50 km</option>
+    </select>
+
+    <button type="button" onclick="findDonors()">SEARCH DONORS</button>
+    <button type="button" onclick="useLocation()">USE MY LOCATION</button>
+
+    <p id="message"></p>
+
+    <h2>Available Donors</h2>
+    <div id="donorResults">Select your search details and click Search.</div>
+
+    <h2>Donor Location Map</h2>
+    <div id="donorMap"></div>
+
+    <a href="request-blood.html" class="request-btn">
+        🩸 REQUEST BLOOD
+    </a>
+
+    <p><a href="index.html">Back to Home</a></p>
+</div>
+
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let donors = [];
+let userLocation = null;
+let map;
+let markerLayer;
+
+// Custom red heart marker for donors
+const donorIcon = L.divIcon({
+    className: "",
+    html: `
+        <div style="
+            width: 36px;
+            height: 36px;
+            background: #c4101f;
+            border: 3px solid white;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        ">
+            <span style="
+                color: white;
+                font-size: 18px;
+                transform: rotate(45deg);
+            ">♥</span>
+        </div>
+    `,
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -36]
+});
+
+function initializeMap() {
+    map = L.map("donorMap").setView([13.0827,80.2707],11);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    markerLayer = L.layerGroup().addTo(map);
+}
+
+function distanceKm(lat1,lon1,lat2,lon2) {
+    const R = 6371;
+    const dLat = (lat2-lat1)*Math.PI/180;
+    const dLon = (lon2-lon1)*Math.PI/180;
+
+    const a =
+        Math.sin(dLat/2)**2 +
+        Math.cos(lat1*Math.PI/180) *
+        Math.cos(lat2*Math.PI/180) *
+        Math.sin(dLon/2)**2;
+
+    return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+async function loadDonors() {
+    const response = await fetch("/api/donors");
+
+    if (!response.ok) {
+        throw new Error("Could not load donors");
+    }
+
+    donors = await response.json();
+}
+
+async function findDonors() {
+    const message = document.getElementById("message");
+    const results = document.getElementById("donorResults");
+
+    const group = document.getElementById("bloodGroup").value;
+    const state = document.getElementById("state").value.trim();
+    const city = document.getElementById("city").value.trim();
+    const radius = Number(document.getElementById("radius").value);
+
+    if (!group) {
+        message.textContent = "Please select a blood group.";
+        return;
+    }
+
+    if (!userLocation && !city) {
+        message.textContent =
+            "Please select state and city, or use your location.";
+        return;
+    }
+
+    // Show loading animation while searching
+    window.showBloodLoader();
+
+    try {
+        message.textContent = "Searching donors...";
+        await loadDonors();
+
+        const matches = donors.filter(d => {
+            const available = d.availability === true;
+
+            const sameGroup =
+                (d.bloodGroup || "").trim().toUpperCase() ===
+                group.trim().toUpperCase();
+
+            if (!available || !sameGroup) {
+                return false;
+            }
+
+            if (userLocation) {
+                const hasConsent = d.locationConsent === true;
+
+                const hasCoordinates =
+                    d.latitude != null &&
+                    d.longitude != null &&
+                    Number.isFinite(Number(d.latitude)) &&
+                    Number.isFinite(Number(d.longitude));
+
+                if (!hasConsent || !hasCoordinates) {
+                    return false;
+                }
+
+                const distance = distanceKm(
+                    userLocation.lat,
+                    userLocation.lng,
+                    Number(d.latitude),
+                    Number(d.longitude)
+                );
+
+                return distance <= radius;
+            }
+
+            const sameCity =
+                (d.city || "").trim().toLowerCase() ===
+                city.toLowerCase();
+
+            const sameState = !state ||
+                (d.state || "").trim().toLowerCase() ===
+                state.toLowerCase();
+
+            return sameCity && sameState;
+        });
+
+        results.replaceChildren();
+
+        if (matches.length === 0) {
+            results.textContent = "No matching donors found.";
+        } else {
+            matches.forEach(d => {
+                const card = document.createElement("div");
+                card.className = "donor-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = d.name || "Registered Donor";
+
+                const groupText = document.createElement("p");
+                groupText.textContent = "Blood Group: " + d.bloodGroup;
+
+                const cityText = document.createElement("p");
+                cityText.textContent = "City: " + (d.city || "");
+
+                const stateText = document.createElement("p");
+                stateText.textContent = "State: " + (d.state || "");
+
+                card.append(heading, groupText, cityText, stateText);
+                results.appendChild(card);
+            });
+        }
+
+        showDonorMarkers(matches);
+
+        message.textContent =
+            matches.length + " matching donor(s) found.";
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Error loading donors. Check the server.";
+        results.textContent = "";
+
+    } finally {
+        // Hide loading animation after search completes
+        window.hideBloodLoader();
+    }
+}
+
+function showDonorMarkers(list) {
+    markerLayer.clearLayers();
+
+    const positions = [];
+
+    // Include your current location
+    if (userLocation) {
+        positions.push([
+            userLocation.lat,
+            userLocation.lng
+        ]);
+    }
+
+    list.forEach(d => {
+        if (
+            d.locationConsent === true &&
+            d.latitude != null &&
+            d.longitude != null
+        ) {
+            const lat = Number(d.latitude);
+            const lng = Number(d.longitude);
+
+            if (!Number.isFinite(lat) ||
+                !Number.isFinite(lng)) {
+                return;
+            }
+
+            // Display donor using custom red heart marker
+            L.marker([lat, lng], {
+                icon: donorIcon
+            })
+            .addTo(markerLayer)
+            .bindPopup(
+                "Donor: " + (d.name || "Registered Donor") +
+                "<br>Blood Group: " + d.bloodGroup
+            );
+
+            positions.push([lat, lng]);
+        }
+    });
+
+    // Automatically show your location and donor locations
+    if (positions.length > 0) {
+        map.fitBounds(positions, {
+            padding: [40, 40],
+            maxZoom: 13
+        });
+    }
+}
+
+function useLocation() {
+    const message = document.getElementById("message");
+
+    if (!navigator.geolocation) {
+        message.textContent = "Location is not supported by this browser.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(position => {
+        userLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+        };
+
+        map.setView([userLocation.lat,userLocation.lng],12);
+
+        L.marker([userLocation.lat,userLocation.lng])
+            .addTo(map)
+            .bindPopup("Your location")
+            .openPopup();
+
+        message.textContent = "Location detected. Now search donors.";
+
+    }, () => {
+        message.textContent = "Unable to access location. Please allow permission.";
+    });
+}
+
+initializeMap();
+</script>
+
+<script>
+const cities = {
+    "Tamil Nadu": [
+        "Chennai",
+        "Coimbatore",
+        "Madurai",
+        "Salem",
+        "Tiruchirappalli",
+        "Tirunelveli",
+        "Erode",
+        "Vellore"
+    ],
+
+    "Karnataka": [
+        "Bengaluru",
+        "Mysuru",
+        "Mangaluru",
+        "Hubballi",
+        "Belagavi"
+    ],
+
+    "Kerala": [
+        "Kochi",
+        "Thiruvananthapuram",
+        "Kozhikode",
+        "Thrissur",
+        "Kollam"
+    ],
+
+    "Andhra Pradesh": [
+        "Visakhapatnam",
+        "Vijayawada",
+        "Guntur",
+        "Tirupati"
+    ],
+
+    "Telangana": [
+        "Hyderabad",
+        "Warangal",
+        "Karimnagar",
+        "Nizamabad"
+    ]
+};
+
+const stateSelect = document.getElementById("state");
+const citySelect = document.getElementById("city");
+
+stateSelect.addEventListener("change", function () {
+
+    const selectedState = this.value;
+
+    citySelect.innerHTML =
+        '<option value="">Select City</option>';
+
+    if (cities[selectedState]) {
+        cities[selectedState].forEach(function(city) {
+
+            const option = document.createElement("option");
+
+            option.value = city;
+            option.textContent = city;
+
+            citySelect.appendChild(option);
+        });
+    }
+});
+</script>
+
+<script src="/js/loading.js"></script>
+
+</body>
+</html>

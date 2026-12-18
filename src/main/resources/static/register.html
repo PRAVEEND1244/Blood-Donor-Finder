@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register as Donor</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 20px 140px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+    overflow-x: hidden;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.droplets {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.drop {
+    position: absolute;
+    bottom: -100px;
+    width: 18px;
+    height: 18px;
+    background: rgba(180,0,0,.16);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    animation: rise 12s linear infinite;
+}
+
+.drop:nth-child(1) { left: 8%; animation-duration: 12s; }
+.drop:nth-child(2) { left: 22%; width: 12px; height: 12px; animation-duration: 15s; animation-delay: 2s; }
+.drop:nth-child(3) { left: 38%; animation-duration: 11s; animation-delay: 4s; }
+.drop:nth-child(4) { left: 55%; width: 14px; height: 14px; animation-duration: 14s; animation-delay: 1s; }
+.drop:nth-child(5) { left: 72%; animation-duration: 13s; animation-delay: 3s; }
+.drop:nth-child(6) { left: 88%; width: 13px; height: 13px; animation-duration: 16s; animation-delay: 5s; }
+
+@keyframes rise {
+    0% {
+        transform: translateY(0) rotate(-45deg);
+        opacity: 0;
+    }
+    20% { opacity: 1; }
+    80% { opacity: .7; }
+    100% {
+        transform: translateY(-120vh) rotate(-45deg);
+        opacity: 0;
+    }
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+    animation: slideUp .8s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { color: #a00000; }
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+    transition: .2s;
+}
+
+input:focus, select:focus {
+    outline: 2px solid #c4101f;
+    transform: scale(1.02);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    animation: gradientMove 4s infinite;
+}
+
+@keyframes gradientMove {
+    50% { background-position: 100% 50%; }
+}
+
+button:hover { transform: scale(1.04); }
+
+a { color: #a00000; }
+
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100px;
+    border-radius: 45% 45% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 8s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 85px;
+    bottom: -12px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 11s linear infinite reverse;
+}
+
+.wave3 {
+    height: 65px;
+    bottom: -18px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 14s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.location-section {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid #f0caca;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.location-section label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    color: #7d0713;
+}
+
+.location-section input[type="checkbox"] {
+    width: auto;
+    margin: 2px 0;
+}
+
+.location-section button {
+    margin-top: 10px;
+    padding: 11px;
+    font-size: 14px;
+}
+
+#locationStatus {
+    font-size: 13px;
+    color: #7d0713;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="droplets">
+    <span class="drop"></span>
+    <span class="drop"></span>
+    <span class="drop"></span>
+    <span class="drop"></span>
+    <span class="drop"></span>
+    <span class="drop"></span>
+</div>
+
+<div class="container">
+
+    <h1>❤️ Donor Registration</h1>
+
+    <form id="registerForm" autocomplete="off">
+
+        <input type="text" id="name"
+               placeholder="Full Name" required>
+
+        <input type="email" id="email"
+               placeholder="Email Address"
+               autocomplete="off" required>
+
+        <input type="password" id="password"
+               placeholder="Enter Password"
+               minlength="6"
+               autocomplete="new-password" required>
+
+        <input type="password" id="confirmPassword"
+               placeholder="Confirm Password"
+               minlength="6"
+               autocomplete="new-password" required>
+
+        <input type="tel" id="phone"
+               placeholder="10 Digit Phone Number"
+               pattern="[0-9]{10}"
+               maxlength="10" required>
+
+        <select id="bloodGroup" required>
+            <option value="">Select Blood Group</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+        </select>
+
+        <select id="state" name="state" required>
+            <option value="">Select State</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Telangana">Telangana</option>
+        </select>
+
+        <select id="city" name="city" required>
+            <option value="">Select State First</option>
+        </select>
+
+        <div class="location-section">
+
+            <label>
+                <input type="checkbox" id="locationConsent">
+                <span>
+                    I agree to share my location with people
+                    searching for nearby blood donors.
+                </span>
+            </label>
+
+            <button type="button" id="locationButton"
+                    onclick="getDonorLocation()">
+                📍 SHARE MY LOCATION
+            </button>
+
+            <p id="locationStatus">
+                Location sharing is optional.
+            </p>
+
+        </div>
+
+        <button type="submit">REGISTER NOW ❤️</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <a href="index.html">Back to Home</a>
+
+</div>
+
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<script>
+let donorLatitude = null;
+let donorLongitude = null;
+
+const consentCheckbox = document.getElementById("locationConsent");
+const locationStatus = document.getElementById("locationStatus");
+
+consentCheckbox.addEventListener("change", function() {
+    donorLatitude = null;
+    donorLongitude = null;
+
+    if (!this.checked) {
+        locationStatus.textContent = "Location sharing is disabled.";
+        return;
+    }
+
+    locationStatus.textContent =
+        "Click SHARE MY LOCATION to allow location access.";
+});
+
+function getDonorLocation() {
+
+    if (!consentCheckbox.checked) {
+        locationStatus.textContent =
+            "Please agree to location sharing first.";
+        return;
+    }
+
+    if (!navigator.geolocation) {
+        locationStatus.textContent =
+            "Location is not supported by this browser.";
+        return;
+    }
+
+    locationStatus.textContent = "Detecting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+
+            donorLatitude = position.coords.latitude;
+            donorLongitude = position.coords.longitude;
+
+            locationStatus.textContent =
+                "Location detected successfully! ❤️";
+            locationStatus.style.color = "green";
+
+        },
+        function(error) {
+
+            donorLatitude = null;
+            donorLongitude = null;
+
+            locationStatus.textContent =
+                "Location permission denied or unavailable. You can still register.";
+
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+}
+
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("message");
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match!";
+        message.style.color = "red";
+        return;
+    }
+
+    if (consentCheckbox.checked &&
+        (donorLatitude === null || donorLongitude === null)) {
+
+        message.textContent =
+            "Please share your location or uncheck location sharing.";
+        message.style.color = "red";
+        return;
+    }
+
+    const donor = {
+        fullName: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: password,
+        phone: document.getElementById("phone").value.trim(),
+        bloodGroup: document.getElementById("bloodGroup").value,
+        state: document.getElementById("state").value,
+        city: document.getElementById("city").value,
+        locationConsent: consentCheckbox.checked,
+        latitude: donorLatitude,
+        longitude: donorLongitude
+    };
+
+    const submitButton = this.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+
+    // Show blood-drop loading animation
+    window.showBloodLoader();
+
+    try {
+        const response = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(donor)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Registration failed");
+        }
+
+        message.textContent = "Registration successful! ❤️";
+        message.style.color = "green";
+
+        this.reset();
+
+        donorLatitude = null;
+        donorLongitude = null;
+
+        locationStatus.textContent = "Location sharing is optional.";
+        locationStatus.style.color = "#7d0713";
+
+        document.getElementById("city").innerHTML =
+            '<option value="">Select State First</option>';
+
+    } catch (error) {
+        message.textContent = error.message ||
+            "Unable to register. Please try again.";
+        message.style.color = "red";
+
+    } finally {
+        // Hide loader and enable button again
+        window.hideBloodLoader();
+        submitButton.disabled = false;
+    }
+});
+</script>
+
+<script>
+const cities = {
+    "Tamil Nadu": [
+        "Chennai", "Coimbatore", "Madurai", "Salem",
+        "Tiruchirappalli", "Tirunelveli", "Erode", "Vellore"
+    ],
+
+    "Karnataka": [
+        "Bengaluru", "Mysuru", "Mangaluru", "Hubballi", "Belagavi"
+    ],
+
+    "Kerala": [
+        "Kochi", "Thiruvananthapuram", "Kozhikode",
+        "Thrissur", "Kollam"
+    ],
+
+    "Andhra Pradesh": [
+        "Visakhapatnam", "Vijayawada", "Guntur", "Tirupati"
+    ],
+
+    "Telangana": [
+        "Hyderabad", "Warangal", "Karimnagar", "Nizamabad"
+    ]
+};
+
+const stateSelect = document.getElementById("state");
+const citySelect = document.getElementById("city");
+
+stateSelect.addEventListener("change", function() {
+
+    const selectedState = this.value;
+
+    citySelect.innerHTML =
+        '<option value="">Select City</option>';
+
+    if (cities[selectedState]) {
+        cities[selectedState].forEach(function(city) {
+
+            const option = document.createElement("option");
+            option.value = city;
+            option.textContent = city;
+
+            citySelect.appendChild(option);
+        });
+    }
+});
+</script>
+
+<script src="/js/loading.js"></script>
+</body>
+</html>

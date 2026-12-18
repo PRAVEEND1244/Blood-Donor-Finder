@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 15px 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+    overflow: hidden;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Falling blood drops */
+.drops {
+    position: fixed;
+    top: -40px;
+    font-size: 24px;
+    z-index: 0;
+    pointer-events: none;
+    animation: fall 8s linear infinite;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(0) rotate(0);
+        opacity: 0;
+    }
+    10% { opacity: 1; }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Login card */
+.container {
+    position: relative;
+    z-index: 5;
+    width: 90%;
+    max-width: 400px;
+    padding: 30px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+    text-align: center;
+    animation: slideUp .8s ease-out both;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h1 {
+    color: #a00000;
+    margin-bottom: 10px;
+    animation: beat 1.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+    50% { transform: scale(1.06); }
+}
+
+p {
+    color: #555;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: .3s;
+}
+
+input:focus {
+    outline: 2px solid #c4101f;
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(196,16,31,.2);
+}
+
+/* Animated Login button */
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 35px;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    animation: gradientMove 4s ease infinite;
+    box-shadow: 0 5px 15px rgba(139,0,0,.3);
+    transition: .3s;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(139,0,0,.4);
+}
+
+button:disabled {
+    opacity: .7;
+    cursor: wait;
+    transform: none;
+}
+
+a {
+    color: #c4101f;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+#message {
+    margin-top: 15px;
+    min-height: 20px;
+    font-weight: bold;
+}
+
+/* Three moving dark red waves */
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 110px;
+    border-radius: 47% 47% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 15s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 120px;
+    bottom: -6px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 12s linear infinite reverse;
+}
+
+.wave3 {
+    height: 90px;
+    bottom: -9px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 13s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-40%); }
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+    .container {
+        padding: 25px 20px;
+    }
+
+    .wave {
+        height: 90px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Falling blood drops -->
+<div class="drops" style="left:10%;animation-delay:0s">🩸</div>
+<div class="drops" style="left:30%;animation-delay:2s">🩸</div>
+<div class="drops" style="left:50%;animation-delay:4s">🩸</div>
+<div class="drops" style="left:70%;animation-delay:1s">🩸</div>
+<div class="drops" style="left:90%;animation-delay:3s">🩸</div>
+
+<!-- Login card -->
+<div class="container">
+
+    <h1>🩸 Donor Login</h1>
+    <p>Welcome back!</p>
+    <p>Donate Blood, Save Lives ❤️</p>
+
+    <form id="loginForm" autocomplete="off">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter Email"
+            name="login_email"
+            autocomplete="off"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter Password"
+            name="login_password"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit" id="loginButton">
+            ❤️ LOGIN
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        New donor?
+        <a href="register.html">Register here</a>
+    </p>
+
+    <a href="index.html">Back to Home</a>
+
+</div>
+
+<!-- Dark red waves -->
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<!-- Login API -->
+<script>
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    button.disabled = true;
+    button.textContent = "Please wait...";
+
+    message.style.color = "black";
+    message.textContent = "Checking login...";
+
+    // Show blood drop loading animation
+    window.showBloodLoader();
+
+    try {
+
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const responseText = await response.text();
+
+        let data = {};
+
+        try {
+            data = JSON.parse(responseText);
+        } catch (error) {
+            // Response may not contain JSON.
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Invalid email or password."
+            );
+        }
+
+        message.style.color = "green";
+        message.textContent = "Login successful! ❤️ Welcome back!";
+
+        // Keep animation visible until redirect
+        setTimeout(function() {
+            window.location.href = "index.html";
+        }, 1000);
+
+    } catch (error) {
+
+        // Hide animation if login fails
+        window.hideBloodLoader();
+
+        message.style.color = "red";
+        message.textContent =
+            error.message || "Unable to connect to server.";
+
+        button.disabled = false;
+        button.textContent = "❤️ LOGIN";
+    }
+
+});
+
+</script>
+
+<script src="/js/loading.js"></script>
+
+</body>
+</html>

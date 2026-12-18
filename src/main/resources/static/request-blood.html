@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Request Blood</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 20px 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial,sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+    animation: slideUp .8s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { color: #a00000; }
+
+input,select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    animation: gradientMove 4s infinite;
+}
+
+@keyframes gradientMove {
+    50% { background-position: 100% 50%; }
+}
+
+a { color: #a00000; }
+
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100px;
+    border-radius: 45% 45% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 8s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 85px;
+    bottom: -12px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 11s linear infinite reverse;
+}
+
+.wave3 {
+    height: 65px;
+    bottom: -18px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 14s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+.tracking-btn {
+    margin-top: 15px;
+    background: linear-gradient(45deg, #b40303, #be0202, #a50000);
+    background-size: 200% 200%;
+    animation: floatButton 2s ease-in-out infinite,
+               gradientMove 4s infinite;
+}
+
+@keyframes floatButton {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🩸 Request Blood</h1>
+    <p>Every request can save a life.</p>
+
+    <form id="requestForm">
+
+        <select id="bloodGroup" required>
+            <option value="">Select Blood Group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+        </select>
+
+        <label for="state"></label>
+<select id="state" name="state" required>
+    <option value="">Select State</option>
+    <option value="Tamil Nadu">Tamil Nadu</option>
+    <option value="Karnataka">Karnataka</option>
+    <option value="Kerala">Kerala</option>
+    <option value="Andhra Pradesh">Andhra Pradesh</option>
+    <option value="Telangana">Telangana</option>
+</select>
+
+<label for="city"></label>
+<select id="city" name="city" required>
+    <option value="">Select State First</option>
+</select>
+
+        <input type="text" id="hospitalName"
+               placeholder="Hospital Name" required>
+
+        <input type="number" id="unitsRequired"
+               placeholder="Units Required" min="1" required>
+
+        <select id="urgency" required>
+            <option value="">Select Urgency</option>
+            <option value="NORMAL">Normal</option>
+            <option value="URGENT">Urgent</option>
+            <option value="EMERGENCY">Emergency</option>
+        </select>
+
+        <button type="submit">
+    SUBMIT BLOOD REQUEST ❤️
+</button>
+        <button type="button" class="tracking-btn" onclick="openTracking()">
+    🩸 TRACK BLOOD REQUEST
+</button>
+    </form>
+
+    <p id="message"></p>
+    <a href="index.html">Back to Home</a>
+</div>
+
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<script>
+document.getElementById("requestForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const request = {
+        bloodGroup: document.getElementById("bloodGroup").value,
+        city: document.getElementById("city").value.trim(),
+        hospitalName: document.getElementById("hospitalName").value.trim(),
+        unitsRequired: Number(document.getElementById("unitsRequired").value),
+        urgency: document.getElementById("urgency").value
+    };
+
+    const message = document.getElementById("message");
+
+    try {
+        const response = await fetch("/api/requests", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify(request)
+        });
+
+        if (!response.ok) {
+            throw new Error("Request failed");
+        }
+
+        const savedRequest = await response.json();
+        localStorage.setItem("lastBloodRequestId", savedRequest.requestId);
+
+       message.style.color = "green";
+message.textContent = "Request submitted successfully!";
+
+this.reset();
+
+// Open the requester's tracking page
+setTimeout(() => {
+    window.location.href =
+        "request-status.html?requestId=" +
+        savedRequest.requestId;
+}, 1500);
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Unable to submit request. Please try again.";
+    }
+});
+</script>
+<script>
+const cities = {
+    "Tamil Nadu": [
+        "Chennai",
+        "Coimbatore",
+        "Madurai",
+        "Salem",
+        "Tiruchirappalli",
+        "Tirunelveli",
+        "Erode",
+        "Vellore"
+    ],
+
+    "Karnataka": [
+        "Bengaluru",
+        "Mysuru",
+        "Mangaluru",
+        "Hubballi",
+        "Belagavi"
+    ],
+
+    "Kerala": [
+        "Kochi",
+        "Thiruvananthapuram",
+        "Kozhikode",
+        "Thrissur",
+        "Kollam"
+    ],
+
+    "Andhra Pradesh": [
+        "Visakhapatnam",
+        "Vijayawada",
+        "Guntur",
+        "Tirupati"
+    ],
+
+    "Telangana": [
+        "Hyderabad",
+        "Warangal",
+        "Karimnagar",
+        "Nizamabad"
+    ]
+};
+
+const stateSelect = document.getElementById("state");
+const citySelect = document.getElementById("city");
+
+stateSelect.addEventListener("change", function () {
+
+    const selectedState = this.value;
+
+    citySelect.innerHTML =
+        '<option value="">Select City</option>';
+
+    if (cities[selectedState]) {
+        cities[selectedState].forEach(function(city) {
+
+            const option = document.createElement("option");
+
+            option.value = city;
+            option.textContent = city;
+
+            citySelect.appendChild(option);
+        });
+    }
+});
+</script>
+<script>
+function openTracking() {
+
+    const requestId = localStorage.getItem("lastBloodRequestId");
+
+    if (!requestId) {
+        alert("Please submit a blood request first!");
+        return;
+    }
+
+    window.location.href =
+        "request-status.html?requestId=" + requestId;
+}
+</script>
+<script src="/js/loading.js"></script>
+</body>
+</html>

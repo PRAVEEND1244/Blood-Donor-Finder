@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> <link rel="stylesheet" href="/css/loading.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Incoming Blood Requests</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 20px 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg,#fff1e8,#ffd0d0,#fff1e8);
+    background-size: 300% 300%;
+    animation: shift 10s ease infinite;
+    overflow-x: hidden;
+}
+
+@keyframes shift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 500px;
+    padding: 30px 22px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px rgba(100,0,0,.2);
+    animation: slideUp .8s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+h1 {
+    color: #a00000;
+    animation: beat 1.6s infinite;
+}
+
+@keyframes beat {
+    50% { transform: scale(1.06); }
+}
+
+p {
+    color: #555;
+}
+
+.request-card {
+    background: #fff7f7;
+    border: 1px solid #ffd0d0;
+    border-radius: 16px;
+    padding: 18px;
+    margin: 18px 0;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(100,0,0,.08);
+    animation: slideUp .5s ease;
+}
+
+.request-card h3 {
+    color: #a00000;
+    text-align: center;
+    margin-top: 0;
+}
+
+.request-card p {
+    margin: 9px 0;
+    color: #444;
+    overflow-wrap: anywhere;
+}
+
+.countdown {
+    text-align: center;
+    color: #c4101f;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.accept-btn,
+.reject-btn,
+.refresh-btn,
+.back-btn {
+    flex: 1;
+    padding: 13px 10px;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.accept-btn {
+    background: linear-gradient(45deg,#087a35,#16b85a);
+}
+
+.reject-btn {
+    background: linear-gradient(45deg,#8b0000,#e00020);
+}
+
+.refresh-btn,
+.back-btn {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+    background: linear-gradient(45deg,#8b0000,#e00020,#8b0000);
+    background-size: 200% 200%;
+    animation: gradientMove 4s ease infinite;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.accept-btn:hover,
+.reject-btn:hover,
+.refresh-btn:hover,
+.back-btn:hover {
+    transform: scale(1.04);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#message {
+    color: #a00000;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.empty-message {
+    padding: 25px 10px;
+    color: #777;
+    background: #fff7f7;
+    border-radius: 15px;
+}
+
+.drops {
+    position: fixed;
+    top: -30px;
+    font-size: 22px;
+    animation: fall 8s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+.wave {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 110px;
+    border-radius: 47% 47% 0 0;
+    background: rgba(139,0,0,.85);
+    animation: waveMove 15s linear infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.wave2 {
+    height: 120px;
+    bottom: -6px;
+    background: rgba(100,0,0,.88);
+    animation: waveMove 12s linear infinite reverse;
+}
+
+.wave3 {
+    height: 90px;
+    bottom: -9px;
+    background: rgba(55,0,0,.96);
+    animation: waveMove 13s linear infinite;
+}
+
+@keyframes waveMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-40%); }
+}
+
+@media (max-width: 400px) {
+    .container {
+        padding: 25px 15px;
+    }
+
+    .action-buttons {
+        gap: 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="drops" style="left:10%">🩸</div>
+<div class="drops" style="left:35%;animation-delay:2s">🩸</div>
+<div class="drops" style="left:65%;animation-delay:4s">🩸</div>
+<div class="drops" style="left:85%;animation-delay:1s">🩸</div>
+
+<div class="container">
+
+    <h1>🩸 Incoming Blood Requests</h1>
+
+    <p>Help someone in need. Every drop counts ❤️</p>
+
+    <p id="message">Loading incoming requests...</p>
+
+    <div id="requestsList"></div>
+
+    <button class="refresh-btn" onclick="loadRequests()">
+        🔄 REFRESH REQUESTS
+    </button>
+
+    <button class="back-btn" onclick="goHome()">
+        🏠 BACK TO HOME
+    </button>
+
+</div>
+
+<div class="wave"></div>
+<div class="wave wave2"></div>
+<div class="wave wave3"></div>
+
+<script src="auth.js"></script>
+
+<script>
+
+const requestsList = document.getElementById("requestsList");
+const message = document.getElementById("message");
+
+let countdownTimer;
+
+async function loadRequests() {
+
+    try {
+
+        message.textContent = "Loading incoming requests...";
+
+        const response = await fetch("/api/incoming-requests", {
+            credentials: "same-origin"
+        });
+
+        if (response.status === 401) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load requests.");
+        }
+
+        const requests = await response.json();
+
+        requestsList.replaceChildren();
+
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+        }
+
+        if (requests.length === 0) {
+
+            message.textContent = "";
+
+            const empty = document.createElement("div");
+            empty.className = "empty-message";
+            empty.textContent =
+                "❤️ No incoming blood requests right now. Please check again later.";
+
+            requestsList.appendChild(empty);
+            return;
+        }
+
+        message.textContent =
+            requests.length + " incoming request(s) found.";
+
+        requests.forEach(request => {
+
+            const card = document.createElement("div");
+            card.className = "request-card";
+            card.dataset.requestId = request.requestId;
+            card.dataset.expiresAt = request.expiresAt;
+
+            const heading = document.createElement("h3");
+            heading.textContent = "🩸 " + request.bloodGroup + " Blood Needed";
+
+            card.appendChild(heading);
+
+            const details = [
+                ["City", request.city],
+                ["Hospital", request.hospitalName],
+                ["Units Required", request.unitsRequired],
+                ["Urgency", request.urgency],
+                ["Request Date", request.date]
+            ];
+
+            details.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                p.textContent = label + ": " +
+                    (value == null ? "Not provided" : value);
+                card.appendChild(p);
+            });
+
+            const timer = document.createElement("div");
+            timer.className = "countdown";
+            timer.textContent = "Calculating time...";
+            card.appendChild(timer);
+
+            const buttons = document.createElement("div");
+            buttons.className = "action-buttons";
+
+            const accept = document.createElement("button");
+            accept.className = "accept-btn";
+            accept.textContent = "✓ ACCEPT";
+
+            const reject = document.createElement("button");
+            reject.className = "reject-btn";
+            reject.textContent = "✕ REJECT";
+
+            accept.addEventListener("click", () =>
+                respond(request.requestId, "ACCEPTED", accept, reject)
+            );
+
+            reject.addEventListener("click", () =>
+                respond(request.requestId, "REJECTED", accept, reject)
+            );
+
+            buttons.append(accept, reject);
+            card.appendChild(buttons);
+
+            requestsList.appendChild(card);
+        });
+
+        updateCountdowns();
+
+        countdownTimer = setInterval(updateCountdowns, 1000);
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent = error.message;
+    }
+}
+
+
+// UPDATE TWO-HOUR COUNTDOWN
+
+function updateCountdowns() {
+
+    const now = Date.now();
+
+    document.querySelectorAll(".request-card").forEach(card => {
+
+        const expiry = new Date(card.dataset.expiresAt).getTime();
+        const remaining = expiry - now;
+
+        const timer = card.querySelector(".countdown");
+
+        if (remaining <= 0) {
+
+            timer.textContent = "⏰ Request expired";
+
+            card.remove();
+
+            return;
+        }
+
+        const hours = Math.floor(remaining / 3600000);
+        const minutes = Math.floor((remaining % 3600000) / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        timer.textContent =
+            "⏳ Time remaining: " +
+            String(hours).padStart(2, "0") + ":" +
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+    });
+
+    if (requestsList.children.length === 0) {
+        message.textContent = "No active incoming requests.";
+    }
+}
+
+
+// ACCEPT OR REJECT REQUEST
+
+async function respond(requestId, status, acceptButton, rejectButton) {
+
+    const confirmation = confirm(
+        "Are you sure you want to " + status.toLowerCase() +
+        " this blood request?"
+    );
+
+    if (!confirmation) return;
+
+    acceptButton.disabled = true;
+    rejectButton.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/incoming-requests/" + requestId + "/respond",
+            {
+                method: "PUT",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status: status })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to submit response.");
+        }
+
+        alert("Request " + status.toLowerCase() + " successfully! ❤️");
+
+        await loadRequests();
+
+    } catch (error) {
+
+        alert(error.message);
+
+        acceptButton.disabled = false;
+        rejectButton.disabled = false;
+    }
+}
+
+
+function goHome() {
+    window.location.href = "index.html";
+}
+
+loadRequests();
+
+</script>
+<script src="/js/loading.js"></script>
+</body>
+</html>
